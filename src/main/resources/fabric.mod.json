@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "id": "armorequip",
+  "version": "${version}",
+  "name": "Armor Equip Mod",
+  "description": "Equip armor using use packets.",
+  "authors": [
+    "Manus"
+  ],
+  "contact": {
+    "homepage": "https://fabricmc.net/",
+    "sources": "https://github.com/FabricMC/fabric-example-mod"
+  },
+  "license": "CC0-1.0",
+  "environment": "client",
+  "entrypoints": {
+    "client": [
+      "com.example.armorequip.client.ArmorEquipClient"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=${loader_version}",
+    "minecraft": "~${minecraft_version}",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}
