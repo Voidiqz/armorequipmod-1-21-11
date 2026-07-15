@@ -17,6 +17,7 @@ public class ArmorEquipClient implements ClientModInitializer {
 
     @Override
     public void onInitializeClient() {
+        // In 1.21.1, the category is still a String
         equipKeyBinding = KeyBindingHelper.registerKeyBinding(new KeyBinding(
                 "key.armorequip.equip",
                 InputUtil.Type.KEYSYM,
@@ -27,14 +28,14 @@ public class ArmorEquipClient implements ClientModInitializer {
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             while (equipKeyBinding.wasPressed()) {
                 if (client.player != null && client.getNetworkHandler() != null) {
-                    // Check main hand for armor
+                    // We check the item in the main hand first for priority swapping
                     ItemStack handStack = client.player.getMainHandStack();
                     if (!handStack.isEmpty() && handStack.getItem() instanceof ArmorItem) {
                         sendEquipPacket(client);
                         continue;
                     }
 
-                    // Look through inventory
+                    // Otherwise, look through the inventory
                     for (int i = 0; i < client.player.getInventory().size(); i++) {
                         ItemStack stack = client.player.getInventory().getStack(i);
                         if (!stack.isEmpty() && stack.getItem() instanceof ArmorItem) {
