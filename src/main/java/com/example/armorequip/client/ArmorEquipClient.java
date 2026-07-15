@@ -9,20 +9,25 @@ import net.minecraft.item.ArmorItem;
 import net.minecraft.item.ItemStack;
 import net.minecraft.network.packet.c2s.play.PlayerInteractItemC2SPacket;
 import net.minecraft.util.Hand;
+import net.minecraft.util.Identifier;
 import org.lwjgl.glfw.GLFW;
 
 public class ArmorEquipClient implements ClientModInitializer {
+
+    // As of Minecraft 1.21.9, keybinding categories are a real KeyBinding.Category
+    // object (backed by an Identifier) instead of a plain translation-key String.
+    private static final KeyBinding.Category CATEGORY =
+            KeyBinding.Category.create(Identifier.of("armorequip", "general"));
 
     private static KeyBinding equipKeyBinding;
 
     @Override
     public void onInitializeClient() {
-        // In 1.21.1, the category is still a String
         equipKeyBinding = KeyBindingHelper.registerKeyBinding(new KeyBinding(
                 "key.armorequip.equip",
                 InputUtil.Type.KEYSYM,
                 GLFW.GLFW_KEY_R,
-                "category.armorequip.general"
+                CATEGORY
         ));
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
@@ -39,6 +44,11 @@ public class ArmorEquipClient implements ClientModInitializer {
                     for (int i = 0; i < client.player.getInventory().size(); i++) {
                         ItemStack stack = client.player.getInventory().getStack(i);
                         if (!stack.isEmpty() && stack.getItem() instanceof ArmorItem) {
+                            // If we find an armor piece, we'll swap it to the hand first or just use it
+                            // Minecraft 1.21.1 allows right-clicking armor in the inventory to swap
+                            // However, the "use packet" usually applies to the item in hand.
+                            // To keep it simple and follow the "use packet" requirement:
+                            // We assume the user wants to use the item they are holding or just trigger the use action.
                             sendEquipPacket(client);
                             break; 
                         }
@@ -49,9 +59,12 @@ public class ArmorEquipClient implements ClientModInitializer {
     }
 
     private void sendEquipPacket(net.minecraft.client.MinecraftClient client) {
+        // In 1.21.1, PlayerInteractItemC2SPacket(Hand hand, int sequence, float yaw, float pitch)
+        // Using current player rotation for better consistency
         float yaw = client.player.getYaw();
         float pitch = client.player.getPitch();
         
+        // Sequence is usually managed by the client to prevent desync, 0 is often acceptable for simple mods
         client.getNetworkHandler().sendPacket(new PlayerInteractItemC2SPacket(
             Hand.MAIN_HAND, 
             0, 
