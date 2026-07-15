@@ -7,6 +7,7 @@ import net.minecraft.client.option.KeyBinding;
 import net.minecraft.client.util.InputUtil;
 import net.minecraft.item.ArmorItem;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.equipment.EquipmentType;
 import net.minecraft.network.packet.c2s.play.PlayerInteractItemC2SPacket;
 import net.minecraft.util.Hand;
 import org.lwjgl.glfw.GLFW;
@@ -21,7 +22,7 @@ public class ArmorEquipClient implements ClientModInitializer {
                 "key.armorequip.equip",
                 InputUtil.Type.KEYSYM,
                 GLFW.GLFW_KEY_R,
-                "category.armorequip.general"
+                KeyBinding.MOVEMENT_CATEGORY
         ));
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
